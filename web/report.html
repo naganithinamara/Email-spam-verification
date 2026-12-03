@@ -1,0 +1,136 @@
+<title>Spam Filter Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. Blue banner, four headline numbers, then each test as its own panel, ending with the main limitation. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --fg: #0e1f45; --muted: #54648a; --line: #d3def5; --soft: #f3f7ff;
+  --accent: #1f4fd8; --accent-dark: #163a9e; --accent-ink: #ffffff; --accent-mid: #8fa8ee;
+  --bad: #c62828; --bad-bg: #fdeaea; --track: #e8eefb;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 26px 26px 28px; display: flex; flex-direction: column; gap: 8px; }
+h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: #dbe6ff; max-width: 66ch; }
+h2 { margin: 0; font-size: 18px; font-weight: 600; text-wrap: balance; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel.warn { border-top-color: var(--bad); }
+.label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.warn .label { color: var(--bad); }
+p { margin: 0; max-width: 72ch; }
+.muted { color: var(--muted); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.tile b { font: 500 26px var(--font-data); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tile span { font-size: 13px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+tr.pick td { background: var(--soft); font-weight: 600; color: var(--accent-dark); }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr) 56px; } .row .name { grid-column: 1 / -1; } }
+.track { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.track.bad span { background: var(--bad); }
+.track.mid span { background: var(--accent-mid); }
+.val { font: 500 13px var(--font-data); text-align: right; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 13px var(--font-data); padding: 4px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--accent-dark); }
+.chip.bad { background: var(--bad-bg); border-color: #f1c3c0; color: var(--bad); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.big { font: 500 22px var(--font-data); color: var(--bad); font-variant-numeric: tabular-nums; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Spam Filter Report</h1>
+    <p>Advanced email spam classifier trained on 28,265 real Enron emails. 570 company-specific words were masked before training. These are the measured results, including the tests it does not pass.</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><b>99.03%</b><span>Accuracy, 5-fold cross-validation (±0.10)</span></div>
+    <div class="tile"><b>98.4%</b><span>Of spam caught at the tuned threshold</span></div>
+    <div class="tile"><b>0.50%</b><span>Of real mail flagged (71 of 14,327)</span></div>
+    <div class="tile"><b>2,196</b><span>Near-duplicate emails removed before testing</span></div>
+  </div>
+
+  <section class="panel" aria-label="Models compared">
+    <span class="label">Models compared</span>
+    <h2>The ensemble matches the best accuracy and has fewer false alarms than logistic regression</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Model</th><th>Accuracy</th><th>Spam caught</th><th>Real mail flagged</th><th>PR-AUC</th></tr></thead>
+        <tbody>
+          <tr><td>Logistic regression</td><td>99.02%</td><td>99.25%</td><td>1.20%</td><td>0.9993</td></tr>
+          <tr><td>Linear SVM (calibrated)</td><td>99.04%</td><td>98.94%</td><td>0.86%</td><td>0.9991</td></tr>
+          <tr><td>Complement Naive Bayes</td><td>98.65%</td><td>98.79%</td><td>1.49%</td><td>0.9990</td></tr>
+          <tr class="pick"><td>Ensemble (shipped)</td><td>99.03%</td><td>99.11%</td><td>1.05%</td><td>0.9992</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Mean over 5 folds at the default 0.5 cut-off. The shipped model then uses a tuned cut-off of 0.71, which lowers real mail flagged to 0.50% and spam caught to 98.4%. Without the word masking the ensemble scored 99.23%; the 0.2 point drop is the cost of removing the Enron shortcut.</p>
+  </section>
+
+  <section class="panel" aria-label="Feature ablation">
+    <span class="label">What each feature group adds</span>
+    <h2>Words alone already do almost all the work; the other groups add little</h2>
+    <div class="bars">
+      <div class="row"><span class="name">Word n-grams only</span><div class="track"><span style="width:99.06%"></span></div><span class="val">99.06%</span></div>
+      <div class="row"><span class="name">Character n-grams only</span><div class="track"><span style="width:98.94%"></span></div><span class="val">98.94%</span></div>
+      <div class="row"><span class="name">Structural features only</span><div class="track mid"><span style="width:70.41%"></span></div><span class="val">70.41%</span></div>
+      <div class="row"><span class="name">Words + characters</span><div class="track"><span style="width:98.89%"></span></div><span class="val">98.89%</span></div>
+      <div class="row"><span class="name">All three</span><div class="track"><span style="width:99.15%"></span></div><span class="val">99.15%</span></div>
+    </div>
+    <p class="muted">Logistic regression on one fold. All three together is highest at 99.15%, but the gap to words alone is under one fold-to-fold spread (0.1 points), so any gain is small. The character features are kept because they should help against obfuscated spam that this dataset barely contains.</p>
+  </section>
+
+  <section class="panel" aria-label="Harder tests">
+    <span class="label">Harder tests</span>
+    <h2>Accuracy drops as the test gets more realistic</h2>
+    <div class="bars">
+      <div class="row"><span class="name">Random split (cross-validation)</span><div class="track"><span style="width:99.03%"></span></div><span class="val">99.0%</span></div>
+      <div class="row"><span class="name">Time-based split</span><div class="track"><span style="width:97.30%"></span></div><span class="val">97.3%</span></div>
+      <div class="row"><span class="name">SMS messages, never seen</span><div class="track bad"><span style="width:25.16%"></span></div><span class="val">25.2%</span></div>
+    </div>
+    <ul>
+      <li>Time-based: trained on the earlier 80% of each class and tested on the later 20%. It catches 97.7% of spam but flags 3.1% of real mail, against 1.05% in the random split.</li>
+      <li>SMS: the model was trained on email only. It catches almost all SMS spam (98.3%) but flags 86% of real texts, so it must not be used on other kinds of text without retraining.</li>
+    </ul>
+  </section>
+
+  <section class="panel warn" aria-label="Main limitation">
+    <span class="label">Main limitation</span>
+    <h2>The model still leans on Enron-specific vocabulary</h2>
+    <p>In this dataset the normal emails come from Enron employees, so company words became a sign of normal mail. Masking 570 of them fixed the obvious identifiers but not the topic words around them.</p>
+    <div class="two">
+      <div><p class="muted">Strongest words for normal mail, after masking</p><div class="chips" style="margin-top:8px"><span class="chip">houston</span><span class="chip">thanks</span><span class="chip">gas</span><span class="chip">energy</span><span class="chip">corp</span><span class="chip">employees</span></div></div>
+      <div><p class="muted">Strongest words for spam</p><div class="chips" style="margin-top:8px"><span class="chip bad">money</span><span class="chip bad">account</span><span class="chip bad">online</span><span class="chip bad">bank</span><span class="chip bad">meds</span><span class="chip bad">viagra</span></div></div>
+    </div>
+    <div class="two">
+      <div><span class="big">56% vs 0.5%</span><p class="muted">Share of normal emails vs spam that mention Enron words</p></div>
+      <div><span class="big">0.11% vs 0.98%</span><p class="muted">Normal mail wrongly flagged when it mentions Enron words vs when it does not</p></div>
+    </div>
+    <p>Normal mail from other organisations will probably be wrongly flagged about 9 times more often than Enron mail. Masking left that gap almost unchanged (1.04% before masking, 0.98% after, for mail without Enron words), because the remaining words such as houston, gas and energy still identify the source. Another effect of the same data: almost all normal emails are dated 1999 to 2002 and almost all spam 2001 to 2005, so era and source are mixed up with the label. Scores here are likely higher than on today's mail.</p>
+  </section>
+
+  <section class="panel" aria-label="Next steps">
+    <span class="label">What would improve it most</span>
+    <ul>
+      <li>Train on more varied and newer email, such as SpamAssassin plus recent phishing samples, with normal mail from many organisations.</li>
+      <li>Re-run the Enron-word check on the new data. The gap between the two flagged rates is the number to bring down.</li>
+      <li>Compare against a fine-tuned transformer. A script is included, but it has not been run yet.</li>
+    </ul>
+  </section>
+</div>

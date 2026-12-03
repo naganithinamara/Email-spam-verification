@@ -1,0 +1,75 @@
+Top spam words (logistic regression weight):
+  http                         +4.29
+  money                        +4.23
+  numtoken                     +4.18
+  remove                       +4.10
+  message subject              +4.03
+  account                      +3.89
+  read attached                +3.85
+  mobile numtoken              +3.51
+  email                        +3.49
+  life                         +3.34
+  php                          +3.30
+  man                          +3.20
+  hello                        +3.11
+  online                       +3.07
+  mobile                       +3.04
+  numtoken mobile              +3.01
+  blonde                       +2.96
+  net                          +2.92
+  sir                          +2.87
+  sex                          +2.86
+  ca                           +2.83
+  bank                         +2.79
+  link                         +2.72
+  meds                         +2.70
+  software                     +2.68
+  viagra                       +2.67
+  numtoken email               +2.67
+  gold                         +2.67
+  quality                      +2.65
+  spam                         +2.61
+
+Top ham words:
+  houston                      -5.51
+  thanks                       -5.25
+  doc                          -5.05
+  gas                          -4.92
+  questions                    -4.91
+  attached                     -4.67
+  let know                     -4.61
+  cc                           -4.56
+  energy                       -4.50
+  employees                    -4.44
+  numtoken pm                  -4.31
+  dave                         -4.30
+  pm                           -4.28
+  meeting                      -4.04
+  corp                         -3.83
+  access                       -3.81
+  comments                     -3.58
+  steve                        -3.57
+  cc subject                   -3.48
+  know                         -3.43
+  edu                          -3.41
+  jim                          -3.37
+  jeff                         -3.32
+  mark                         -3.24
+  monday                       -3.24
+  model                        -3.24
+  chart                        -3.20
+  password                     -3.15
+  forwarded                    -3.10
+  fyi                          -3.06
+
+Structural feature weights:
+  log_length                   +2.48
+  num_urls                     +0.00
+  num_emails                   +0.00
+  caps_ratio                   +2.55
+  exclamations                 +2.03
+  dollar_signs                 +0.34
+  digit_ratio                  -3.17
+  has_html                     +0.00
+  log_word_count               -1.15
+  question_marks               -0.78

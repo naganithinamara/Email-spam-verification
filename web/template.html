@@ -1,0 +1,196 @@
+<title>Spam Filter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one working column. Input on top, verdict beside it on wide screens, evidence below, model facts last. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --fg: #0e1f45;
+  --muted: #54648a;
+  --line: #d3def5;
+  --soft: #f3f7ff;
+  --accent: #1f4fd8;
+  --accent-dark: #163a9e;
+  --accent-ink: #ffffff;
+  --bad: #c62828;
+  --bad-bg: #fdeaea;
+  --good: #1f4fd8;
+  --good-bg: #e2ebff;
+  --track: #e8eefb;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-direction: column; gap: 6px; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 24px 24px 26px; }
+h1 { margin: 0; color: var(--accent-ink); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { margin: 0; color: #dbe6ff; max-width: 62ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+textarea {
+  width: 100%; min-height: 250px; resize: vertical; background: var(--soft); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: 400 14px/1.55 var(--font-body);
+}
+textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+button.chip {
+  font: 500 13px var(--font-body); color: var(--accent-dark); background: var(--soft); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+button.chip:hover { border-color: var(--accent); color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.verdict { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.badge { font-size: 22px; font-weight: 600; letter-spacing: 0.02em; padding: 6px 16px; border-radius: 8px; }
+.badge.spam { color: var(--bad); background: var(--bad-bg); }
+.badge.ham { color: var(--good); background: var(--good-bg); }
+.badge.idle { color: var(--muted); background: var(--track); }
+.score { font: 500 14px var(--font-data); color: var(--muted); font-variant-numeric: tabular-nums; }
+.meter { display: flex; flex-direction: column; gap: 6px; }
+.track { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--good-bg), var(--track) 50%, var(--bad-bg)); border: 1px solid var(--line); }
+.track::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--muted); opacity: 0.6; }
+.marker { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent-dark); transition: left 0.25s ease; }
+.ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.note { margin: 0; font-size: 13px; color: var(--muted); }
+.evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 760px) { .evidence { grid-template-columns: minmax(0, 1fr); } }
+.words { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.words li { display: grid; grid-template-columns: minmax(0, 11ch) minmax(0, 1fr); gap: 10px; align-items: center; font: 400 13px var(--font-data); }
+.words .term { overflow-wrap: anywhere; }
+.bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 4px; }
+.words.s .bar > span { background: var(--bad); }
+.words.h .bar > span { background: var(--good); }
+.empty { color: var(--muted); font-size: 13px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
+@media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.facts div { display: flex; flex-direction: column; gap: 2px; }
+.facts dt { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; color: var(--accent); font: 500 20px var(--font-data); font-variant-numeric: tabular-nums; }
+.fine { font-size: 13px; color: var(--muted); margin: 0; max-width: 78ch; }
+@media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Spam Filter</h1>
+    <p class="sub">Paste any email and the trained model scores it. It runs entirely in this page, so nothing you paste leaves your browser.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="Email input">
+      <span class="label">Email text</span>
+      <div class="chips" id="chips" role="group" aria-label="Example emails"></div>
+      <textarea id="email" spellcheck="false" placeholder="Paste the subject and body of an email here"></textarea>
+    </section>
+
+    <section class="panel" aria-label="Result" aria-live="polite">
+      <span class="label">Verdict</span>
+      <div class="verdict">
+        <span class="badge idle" id="badge">Waiting</span>
+        <span class="score" id="score">score 0.00</span>
+      </div>
+      <div class="meter">
+        <div class="track"><div class="marker" id="marker" style="left:50%"></div></div>
+        <div class="ends"><span>Ham</span><span>Spam</span></div>
+      </div>
+      <p class="note">The score is the model's distance from the decision line. Above zero means spam. A larger distance means a more confident call. It is not a probability.</p>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Why this verdict">
+    <span class="label">Words that moved the score</span>
+    <div class="evidence">
+      <div><p class="note" style="margin-bottom:10px">Pushing toward spam</p><ul class="words s" id="spamWords"></ul></div>
+      <div><p class="note" style="margin-bottom:10px">Pushing toward ham</p><ul class="words h" id="hamWords"></ul></div>
+    </div>
+    <p class="note">Words like urltoken and numtoken stand for any link or number in the email, which the model treats as one signal each.</p>
+  </section>
+
+  <section class="panel" aria-label="About the model">
+    <span class="label">About the model</span>
+    <dl class="facts">
+      <div><dt>Accuracy</dt><dd>99.08%</dd></div>
+      <div><dt>Test emails</dt><dd>6,093</dd></div>
+      <div><dt>Training set</dt><dd>30,461</dd></div>
+      <div><dt>Vocabulary</dt><dd>30,000</dd></div>
+    </dl>
+    <p class="fine">A linear SVM on TF-IDF word and word-pair features, trained on the Enron-Spam corpus. Accuracy is measured on emails held out from training. Enron-era email differs from today's mail, so expect weaker results on modern phishing and marketing mail.</p>
+  </section>
+</div>
+
+<script>
+const MODEL = __MODEL__;
+__CLASSIFIER__
+const clf = makeClassifier(MODEL);
+
+const EXAMPLES = [
+  { name: "Pharmacy spam", text: "Subject: Cheap meds, no prescription needed\n\nSave up to 80% on popular medications. Order online today and get free shipping on every order over $99. No doctor visit, no waiting. Click here to buy now: http://rx-discount-4u.example.com\n\nTo unsubscribe from this list reply with REMOVE." },
+  { name: "Account scam", text: "Subject: Your account will be suspended\n\nDear customer, we noticed unusual activity on your account. Verify your details within 24 hours to avoid closure. Confirm your password and bank information here: http://secure-login.example.net/verify\n\nThank you for your immediate attention." },
+  { name: "Meeting note", text: "Subject: Gas nominations for Thursday\n\nHi Mark, I moved the pipeline scheduling meeting to 2:30 in conference room 14. Please bring the revised volume numbers for the Houston desk and the updated contract draft. Let me know if you cannot make it and I will send the notes afterward.\n\nThanks, Karen" },
+  { name: "Project update", text: "Subject: Q3 report review\n\nTeam, attached is the latest draft of the quarterly report. Can everyone send comments on sections two and three by Friday afternoon? I will merge the edits over the weekend and circulate the final version on Monday morning.\n\nRegards, David" }
+];
+
+const $ = id => document.getElementById(id);
+const el = { email: $("email"), badge: $("badge"), score: $("score"), marker: $("marker"), spam: $("spamWords"), ham: $("hamWords"), chips: $("chips") };
+
+function renderWords(ul, items) {
+  ul.replaceChildren();
+  if (!items.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "None found"; ul.appendChild(li); return; }
+  const max = Math.max(...items.map(x => Math.abs(x.w))) || 1;
+  for (const x of items) {
+    const li = document.createElement("li");
+    const t = document.createElement("span"); t.className = "term"; t.textContent = x.term;
+    const bar = document.createElement("div"); bar.className = "bar";
+    const fill = document.createElement("span"); fill.style.width = Math.max(6, Math.abs(x.w) / max * 100) + "%";
+    bar.appendChild(fill); li.append(t, bar); ul.appendChild(li);
+  }
+}
+
+function update() {
+  const text = el.email.value;
+  if (!clf.clean(text)) {
+    el.badge.className = "badge idle"; el.badge.textContent = "Waiting";
+    el.score.textContent = "score 0.00"; el.marker.style.left = "50%";
+    renderWords(el.spam, []); renderWords(el.ham, []); return;
+  }
+  const s = clf.score(text);
+  const isSpam = s > 0;
+  el.badge.className = "badge " + (isSpam ? "spam" : "ham");
+  el.badge.textContent = isSpam ? "Spam" : "Ham";
+  el.score.textContent = "score " + (s >= 0 ? "+" : "") + s.toFixed(2);
+  el.marker.style.left = (50 + Math.max(-0.5, Math.min(0.5, s / 2.5)) * 100) + "%";
+  const c = clf.contributions(text, 6);
+  renderWords(el.spam, c.spam); renderWords(el.ham, c.ham);
+}
+
+function pick(i) {
+  el.email.value = EXAMPLES[i].text;
+  [...el.chips.children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  update();
+}
+
+EXAMPLES.forEach((ex, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "ex" + i; b.textContent = ex.name;
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => pick(i));
+  el.chips.appendChild(b);
+});
+
+let timer;
+el.email.addEventListener("input", () => {
+  [...el.chips.children].forEach(b => b.setAttribute("aria-pressed", "false"));
+  clearTimeout(timer); timer = setTimeout(update, 120);
+});
+pick(0);
+</script>

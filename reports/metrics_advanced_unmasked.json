@@ -1,0 +1,345 @@
+{
+  "data": {
+    "emails_before_dedup": 30461,
+    "emails_after_dedup": 28265,
+    "near_duplicates_removed": 2196,
+    "emails_used": 28265,
+    "spam_share": 0.4931
+  },
+  "date_confound": {
+    "1999": {
+      "emails": 136,
+      "spam_share": 0.0
+    },
+    "2000": {
+      "emails": 6297,
+      "spam_share": 0.0
+    },
+    "2001": {
+      "emails": 7158,
+      "spam_share": 0.004
+    },
+    "2002": {
+      "emails": 1691,
+      "spam_share": 0.548
+    },
+    "2003": {
+      "emails": 103,
+      "spam_share": 1.0
+    },
+    "2004": {
+      "emails": 5310,
+      "spam_share": 1.0
+    },
+    "2005": {
+      "emails": 7570,
+      "spam_share": 1.0
+    }
+  },
+  "sklearn_version": "1.9.1",
+  "cross_validation": {
+    "logreg": {
+      "accuracy": {
+        "mean": 0.99161,
+        "std": 0.00051
+      },
+      "precision": {
+        "mean": 0.98873,
+        "std": 0.00176
+      },
+      "recall": {
+        "mean": 0.99433,
+        "std": 0.00142
+      },
+      "f1": {
+        "mean": 0.99152,
+        "std": 0.00051
+      },
+      "fpr": {
+        "mean": 0.01103,
+        "std": 0.00176
+      },
+      "roc_auc": {
+        "mean": 0.99948,
+        "std": 0.00019
+      },
+      "pr_auc": {
+        "mean": 0.9994,
+        "std": 0.00027
+      }
+    },
+    "svm_calibrated": {
+      "accuracy": {
+        "mean": 0.99229,
+        "std": 0.00092
+      },
+      "precision": {
+        "mean": 0.99282,
+        "std": 0.0014
+      },
+      "recall": {
+        "mean": 0.99154,
+        "std": 0.00162
+      },
+      "f1": {
+        "mean": 0.99218,
+        "std": 0.00094
+      },
+      "fpr": {
+        "mean": 0.00698,
+        "std": 0.00138
+      },
+      "roc_auc": {
+        "mean": 0.99942,
+        "std": 0.00022
+      },
+      "pr_auc": {
+        "mean": 0.99927,
+        "std": 0.00035
+      }
+    },
+    "complement_nb": {
+      "accuracy": {
+        "mean": 0.9885,
+        "std": 0.00155
+      },
+      "precision": {
+        "mean": 0.98504,
+        "std": 0.00272
+      },
+      "recall": {
+        "mean": 0.99175,
+        "std": 0.00185
+      },
+      "f1": {
+        "mean": 0.98838,
+        "std": 0.00155
+      },
+      "fpr": {
+        "mean": 0.01466,
+        "std": 0.00271
+      },
+      "roc_auc": {
+        "mean": 0.99922,
+        "std": 0.00024
+      },
+      "pr_auc": {
+        "mean": 0.99914,
+        "std": 0.00029
+      }
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.99229,
+        "std": 0.00089
+      },
+      "precision": {
+        "mean": 0.9907,
+        "std": 0.0012
+      },
+      "recall": {
+        "mean": 0.99369,
+        "std": 0.00115
+      },
+      "f1": {
+        "mean": 0.99219,
+        "std": 0.0009
+      },
+      "fpr": {
+        "mean": 0.00907,
+        "std": 0.00118
+      },
+      "roc_auc": {
+        "mean": 0.99949,
+        "std": 0.0002
+      },
+      "pr_auc": {
+        "mean": 0.99939,
+        "std": 0.00028
+      }
+    }
+  },
+  "ablation_fold1": {
+    "word n-grams only": {
+      "accuracy": 0.99169,
+      "precision": 0.98894,
+      "recall": 0.99426,
+      "f1": 0.99159,
+      "fpr": 0.01082,
+      "false_positives": 31,
+      "false_negatives": 16,
+      "roc_auc": 0.99954,
+      "pr_auc": 0.99952
+    },
+    "character n-grams only": {
+      "accuracy": 0.99098,
+      "precision": 0.98822,
+      "recall": 0.99354,
+      "f1": 0.99087,
+      "fpr": 0.01151,
+      "false_positives": 33,
+      "false_negatives": 18,
+      "roc_auc": 0.99964,
+      "pr_auc": 0.99964
+    },
+    "structural features only": {
+      "accuracy": 0.70405,
+      "precision": 0.71826,
+      "recall": 0.6577,
+      "f1": 0.68665,
+      "fpr": 0.25087,
+      "false_positives": 719,
+      "false_negatives": 954,
+      "roc_auc": 0.78372,
+      "pr_auc": 0.7821
+    },
+    "word + character": {
+      "accuracy": 0.99222,
+      "precision": 0.9907,
+      "recall": 0.99354,
+      "f1": 0.99212,
+      "fpr": 0.00907,
+      "false_positives": 26,
+      "false_negatives": 18,
+      "roc_auc": 0.99975,
+      "pr_auc": 0.99974
+    },
+    "all three": {
+      "accuracy": 0.99186,
+      "precision": 0.98964,
+      "recall": 0.9939,
+      "f1": 0.99177,
+      "fpr": 0.01012,
+      "false_positives": 29,
+      "false_negatives": 17,
+      "roc_auc": 0.99975,
+      "pr_auc": 0.99975
+    }
+  },
+  "selected_model": "ensemble",
+  "threshold": {
+    "value": 0.6936,
+    "max_fpr_target": 0.005,
+    "out_of_fold_at_threshold": {
+      "accuracy": 0.99176,
+      "precision": 0.99502,
+      "recall": 0.98823,
+      "f1": 0.99161,
+      "fpr": 0.00482,
+      "false_positives": 69,
+      "false_negatives": 164,
+      "roc_auc": 0.9995,
+      "pr_auc": 0.99941
+    },
+    "out_of_fold_at_0.5": {
+      "accuracy": 0.99229,
+      "precision": 0.9907,
+      "recall": 0.99369,
+      "f1": 0.99219,
+      "fpr": 0.00907,
+      "false_positives": 130,
+      "false_negatives": 88,
+      "roc_auc": 0.9995,
+      "pr_auc": 0.99941
+    }
+  },
+  "source_confound": {
+    "markers": "enron, ect, hou, vince, kaminski",
+    "ham_with_markers_share": 0.557,
+    "spam_with_markers_share": 0.005,
+    "ham_with_markers": {
+      "emails": 7984,
+      "flagged_as_spam_share": 0.0004
+    },
+    "ham_without_markers": {
+      "emails": 6343,
+      "flagged_as_spam_share": 0.0104
+    }
+  },
+  "time_based_test": {
+    "logreg": {
+      "accuracy": 0.9786,
+      "precision": 0.97103,
+      "recall": 0.98601,
+      "f1": 0.97847,
+      "fpr": 0.02861,
+      "false_positives": 82,
+      "false_negatives": 39,
+      "roc_auc": 0.99813,
+      "pr_auc": 0.99806
+    },
+    "svm_calibrated": {
+      "accuracy": 0.97913,
+      "precision": 0.9734,
+      "recall": 0.98458,
+      "f1": 0.97896,
+      "fpr": 0.02617,
+      "false_positives": 75,
+      "false_negatives": 43,
+      "roc_auc": 0.99811,
+      "pr_auc": 0.99803
+    },
+    "complement_nb": {
+      "accuracy": 0.97435,
+      "precision": 0.97383,
+      "recall": 0.97418,
+      "f1": 0.974,
+      "fpr": 0.02547,
+      "false_positives": 73,
+      "false_negatives": 72,
+      "roc_auc": 0.99751,
+      "pr_auc": 0.99737
+    },
+    "ensemble": {
+      "accuracy": 0.98001,
+      "precision": 0.97446,
+      "recall": 0.98529,
+      "f1": 0.97985,
+      "fpr": 0.02512,
+      "false_positives": 72,
+      "false_negatives": 41,
+      "roc_auc": 0.99822,
+      "pr_auc": 0.99815
+    },
+    "_info": {
+      "train_emails": 22611,
+      "test_emails": 5654,
+      "test_spam_share": 0.493,
+      "ham": {
+        "train": "1999-12-10 to 2001-08-30",
+        "test": "2001-08-30 to 2002-03-25"
+      },
+      "spam": {
+        "train": "2001-05-25 to 2005-06-26",
+        "test": "2005-06-26 to 2005-09-06"
+      }
+    }
+  },
+  "out_of_domain_sms": {
+    "messages": 5572,
+    "spam_share": 0.134,
+    "at_threshold_0.5": {
+      "accuracy": 0.25359,
+      "precision": 0.15112,
+      "recall": 0.98929,
+      "f1": 0.2622,
+      "fpr": 0.86031,
+      "false_positives": 4151,
+      "false_negatives": 8,
+      "roc_auc": 0.8229,
+      "pr_auc": 0.38331
+    },
+    "at_tuned_threshold": {
+      "accuracy": 0.32933,
+      "precision": 0.16344,
+      "recall": 0.97189,
+      "f1": 0.27982,
+      "fpr": 0.77016,
+      "false_positives": 3716,
+      "false_negatives": 21,
+      "roc_auc": 0.8229,
+      "pr_auc": 0.38331
+    },
+    "note": "Model trained on emails only; SMS is a different kind of text."
+  }
+}
